@@ -34,7 +34,7 @@ jobs:
   #     - name: Login to Amazon ECR
   #       uses: aws-actions/amazon-ecr-login@v1
   #
-  #     - name: Gitleaks config (passwords, tokens, API keys, secrets)
+  #     - name: Gitleaks config (passwords by key name; keys and tokens by value)
   #       run: |
   #         cat > "$RUNNER_TEMP/gitleaks.toml" <<'EOF'
   #         [extend]
@@ -42,21 +42,14 @@ jobs:
   #         disabledRules = ["generic-api-key"]
   #
   #         [[rules]]
-  #         id = "hardcoded-secret-quoted"
-  #         description = "Password, token, API key or secret written in the file"
-  #         regex = '''(?i)[\w.-]{0,30}(?:passw(?:or)?d|pwd|secret|token|api[_.-]?key|access[_.-]?key|auth[_.-]?key|private[_.-]?key|client[_.-]?secret|credentials?)[\w.-]{0,20}['"]?\s*(?:=|:|=>|:=)\s*['"`]([^'"`\s]{6,150})['"`]'''
+  #         id = "hardcoded-password"
+  #         description = "Password written in the file"
+  #         regex = '''(?i)(?:password|passwd|pwd)[\w.-]*['"]?\s*(?:=|:|=>|:=)\s*['"`]([^'"`\s]{6,150})['"`]'''
   #         secretGroup = 1
-  #         keywords = ["pass", "pwd", "secret", "token", "api", "access", "auth", "private", "client", "credential"]
-  #
-  #         [[rules]]
-  #         id = "hardcoded-secret-unquoted"
-  #         description = "Password, token, API key or secret written in the file"
-  #         regex = '''(?i)[\w.-]{0,30}(?:passw(?:or)?d|pwd|secret|token|api[_.-]?key|access[_.-]?key|auth[_.-]?key|private[_.-]?key|client[_.-]?secret|credentials?)[\w.-]{0,20}\s*(?:=|:)\s*([^\s'"`()\[\]{},;]{6,150})\s*$'''
-  #         secretGroup = 1
-  #         keywords = ["pass", "pwd", "secret", "token", "api", "access", "auth", "private", "client", "credential"]
+  #         keywords = ["password", "passwd", "pwd"]
   #
   #         [allowlist]
-  #         description = "Not secrets: env references, placeholders, names, plain values"
+  #         description = "Not secrets: env references, placeholders, plain words, plain values"
   #         regexes = [
   #           '''(?i)(^\$|\$\{|\$\(|env|\{\{|%\(|secrets\.|vars\.|<)''',
   #           '''(?i)(example|sample|changeme|placeholder|dummy|fake|mock|stub|test|local|demo|xxxx|your[_-])''',
@@ -68,6 +61,7 @@ jobs:
   #           '''^[A-Z][A-Z0-9_]+$''',
   #           '''^[\^~]?v?\d+(\.\d+)+([-+.][0-9A-Za-z.]+)?$''',
   #           '''^https?://''',
+  #           '''^[A-Za-z]+([-_.][A-Za-z]+)*$''',
   #         ]
   #         EOF
   #
