@@ -195,8 +195,7 @@ jobs:
   #         aws s3 cp "$TRIVY_DB_S3" "$RUNNER_TEMP/trivy-db.tar.gz" --no-progress
   #         tar -xzf "$RUNNER_TEMP/trivy-db.tar.gz" -C "$TRIVY_CACHE_DIR"
   #         trivy version
-  #         IGN=""; [ -f .trivyignore.yaml ] && IGN="--ignorefile .trivyignore.yaml"; [ -f .trivyignore ] && IGN="--ignorefile .trivyignore"
-  #         trivy fs --skip-version-check $IGN --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed \
+  #         trivy fs --skip-version-check --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed \
   #           --format json --output trivy-fs.json --exit-code 0 .
   #         n=$(jq '[.Results[]?.Vulnerabilities[]?] | length' trivy-fs.json)
   #         {
